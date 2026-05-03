@@ -1,0 +1,645 @@
+/* ============================================================
+   LAST HUMAN — Global Styles
+   Dark terminal sci-fi thriller aesthetic
+   ============================================================ */
+
+/* ---- CSS Custom Properties -------------------------------- */
+:root {
+  --bg: #0a0c10;
+  --bg-alert: #120a0a;
+  --accent: #4A9EFF;
+  --warning: #FF9F0A;
+  --danger: #FF3B5C;
+  --text-primary: #e0e0e0;
+  --text-dim: #888;
+  --text-gray: #555;
+  --border-dim: rgba(255, 255, 255, 0.08);
+  --border-accent: rgba(74, 158, 255, 0.3);
+  --font-mono: 'Courier New', Courier, 'Lucida Console', monospace;
+}
+
+/* ---- Reset & Base ----------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+::selection {
+  background: rgba(74, 158, 255, 0.3);
+}
+
+/* ---- Scrollbar -------------------------------------------- */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+/* ============================================================
+   KEYFRAME ANIMATIONS
+   ============================================================ */
+
+/* Blinking block cursor */
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Pulse dot in header */
+@keyframes pulse-opacity {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* Screen pulse — red border flash */
+@keyframes pulse-red {
+  0%   { box-shadow: inset 0 0 0 2px rgba(255, 59, 92, 0); }
+  30%  { box-shadow: inset 0 0 0 2px rgba(255, 59, 92, 0.7); }
+  100% { box-shadow: inset 0 0 0 2px rgba(255, 59, 92, 0); }
+}
+
+/* Boot sequence fade out */
+@keyframes boot-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* Boot text fade in */
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Verdict screen fade in + scale */
+@keyframes verdict-enter {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Audio visualizer bars */
+@keyframes bar-1 {
+  0%, 100% { height: 4px; }
+  50% { height: 18px; }
+}
+@keyframes bar-2 {
+  0%, 100% { height: 8px; }
+  40% { height: 24px; }
+  70% { height: 6px; }
+}
+@keyframes bar-3 {
+  0%, 100% { height: 12px; }
+  30% { height: 6px; }
+  60% { height: 20px; }
+}
+@keyframes bar-4 {
+  0%, 100% { height: 6px; }
+  45% { height: 22px; }
+}
+@keyframes bar-5 {
+  0%, 100% { height: 10px; }
+  35% { height: 16px; }
+  65% { height: 4px; }
+}
+@keyframes bar-6 {
+  0%, 100% { height: 4px; }
+  55% { height: 20px; }
+}
+
+/* ============================================================
+   OVERLAY LAYERS
+   ============================================================ */
+
+/* CRT Scanlines — full screen, always on top */
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.03) 0px,
+    rgba(0, 0, 0, 0.03) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+}
+
+/* Vignette — dark edges */
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.75) 100%);
+}
+
+/* Noise texture */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* ============================================================
+   MAIN CONTAINER
+   ============================================================ */
+
+.main-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  transition: background 2000ms ease, box-shadow 2000ms ease;
+  overflow: hidden;
+}
+
+.main-container.red-alert {
+  background: var(--bg-alert);
+  box-shadow: 0 0 30px rgba(255, 59, 92, 0.08), inset 0 0 30px rgba(255, 59, 92, 0.04);
+}
+
+.main-container.screen-pulse {
+  animation: pulse-red 900ms ease-out forwards;
+}
+
+/* ============================================================
+   INTEGRITY SCAN BAR
+   ============================================================ */
+
+.integrity-bar-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.integrity-bar-fill {
+  height: 100%;
+  transition: width 0.4s ease, background-color 0.6s ease;
+}
+
+/* ============================================================
+   BOOT SEQUENCE
+   ============================================================ */
+
+.boot-sequence {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.boot-sequence.fading {
+  animation: boot-fade-out 300ms ease forwards;
+}
+
+.boot-title {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--accent);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.boot-cursor {
+  display: inline-block;
+  animation: blink 1s step-end infinite;
+  color: var(--accent);
+}
+
+.boot-subtitle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0;
+}
+
+.boot-subtitle.visible {
+  animation: fade-in-up 400ms ease forwards;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.header {
+  padding: 20px 24px 16px;
+  border-bottom: 0.5px solid var(--border-dim);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.03) 0px,
+    rgba(0, 0, 0, 0.03) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.header-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse-opacity 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.header-title {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.header-session {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-gray);
+  letter-spacing: 0.1em;
+  padding-left: 17px;
+}
+
+/* Audio Visualizer */
+.audio-visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 28px;
+}
+
+.viz-bar {
+  width: 3px;
+  background: var(--accent);
+  opacity: 0.4;
+  border-radius: 1px;
+  height: 4px;
+  transition: opacity 0.3s ease;
+}
+
+.viz-bar.active {
+  opacity: 0.65;
+}
+
+.viz-bar.active:nth-child(1) { animation: bar-1 0.6s ease-in-out infinite; }
+.viz-bar.active:nth-child(2) { animation: bar-2 0.7s ease-in-out infinite 0.1s; }
+.viz-bar.active:nth-child(3) { animation: bar-3 0.5s ease-in-out infinite 0.05s; }
+.viz-bar.active:nth-child(4) { animation: bar-4 0.8s ease-in-out infinite 0.15s; }
+.viz-bar.active:nth-child(5) { animation: bar-5 0.65s ease-in-out infinite 0.2s; }
+.viz-bar.active:nth-child(6) { animation: bar-6 0.55s ease-in-out infinite 0.08s; }
+
+/* ============================================================
+   MESSAGE THREAD
+   ============================================================ */
+
+.message-thread {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.message-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 80%;
+}
+
+.message-row.ai {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.message-row.user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.message-prefix {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.message-prefix.ai {
+  color: var(--accent);
+}
+
+.message-prefix.user {
+  color: var(--text-gray);
+}
+
+.message-timestamp {
+  font-size: 9px;
+  color: var(--text-gray);
+  opacity: 0.6;
+}
+
+.message-text {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.message-text.ai {
+  color: #c8d8f0;
+}
+
+.message-text.user {
+  color: var(--text-dim);
+}
+
+/* Typing cursor at end of AI message */
+.typing-cursor {
+  display: inline-block;
+  animation: blink 0.8s step-end infinite;
+  color: var(--accent);
+  margin-left: 1px;
+}
+
+/* Corrupted text during thinking */
+.corrupted-text {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--accent);
+  opacity: 0.5;
+  letter-spacing: 0.05em;
+}
+
+/* Processing indicator */
+.processing-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.processing-prefix {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+}
+
+/* ============================================================
+   EXCHANGE COUNTER
+   ============================================================ */
+
+.exchange-counter {
+  text-align: center;
+  padding: 10px 24px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border-top: 0.5px solid var(--border-dim);
+  transition: color 0.5s ease;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   INPUT BAR
+   ============================================================ */
+
+.input-bar {
+  padding: 14px 24px;
+  border-top: 0.5px solid var(--border-dim);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-shrink: 0;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.input-wrapper {
+  position: relative;
+  flex: 1;
+}
+
+.input-field {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.input-field:focus {
+  border-color: rgba(74, 158, 255, 0.4);
+}
+
+.input-field:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.input-field::placeholder {
+  color: var(--text-gray);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.submit-btn {
+  background: transparent;
+  border: 0.5px solid var(--accent);
+  color: var(--accent);
+  cursor: pointer;
+  padding: 10px 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background: rgba(74, 158, 255, 0.1);
+}
+
+.submit-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   VERDICT SCREEN
+   ============================================================ */
+
+.verdict-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  animation: verdict-enter 0.6s ease forwards;
+  padding: 40px 24px;
+}
+
+.verdict-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-gray);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.verdict-text {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.verdict-text.human {
+  color: var(--accent);
+}
+
+.verdict-text.ai {
+  color: var(--danger);
+}
+
+.verdict-subtitle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.verdict-subtitle.human {
+  color: rgba(74, 158, 255, 0.5);
+}
+
+.verdict-subtitle.ai {
+  color: rgba(255, 59, 92, 0.5);
+}
+
+.verdict-rule {
+  width: 100%;
+  max-width: 480px;
+  border: none;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.08);
+}
+
+.verdict-reasoning {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.7;
+  max-width: 480px;
+  text-align: center;
+}
+
+.restart-btn {
+  margin-top: 16px;
+  background: transparent;
+  border: 0.5px solid rgba(255, 255, 255, 0.2);
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 10px 28px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.restart-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ============================================================
+   DEMO SKIP BUTTON
+   ============================================================ */
+
+.demo-skip {
+  position: fixed;
+  bottom: 10px;
+  right: 10px;
+  z-index: 200;
+  background: transparent;
+  border: none;
+  color: #888;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.12;
+  cursor: pointer;
+  padding: 4px 6px;
+  transition: opacity 0.2s ease;
+}
+
+.demo-skip:hover {
+  opacity: 0.5;
+}
